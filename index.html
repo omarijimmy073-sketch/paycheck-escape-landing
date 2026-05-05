@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paycheck-to-Paycheck Escape Plan | Cashflow Atlas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <style>
+    /* =============================================
+       CSS VARIABLES & RESET
+    ============================================= */
+    :root {
+      --bg:        #1a1a2e;
+      --bg-mid:    #16213e;
+      --bg-card:   #0f3460;
+      --cream:     #FDFBF7;
+      --gold:      #D4AF37;
+      --gold-light:#f0d060;
+      --gold-dim:  #a07c1a;
+      --text:      #e8e4d9;
+      --muted:     #9e9a8e;
+      --danger:    #e05c5c;
+      --radius:    14px;
+      --radius-lg: 24px;
+      --shadow:    0 8px 40px rgba(0,0,0,0.45);
+      --transition: 0.28s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* =============================================
+       UTILITY
+    ============================================= */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .gold { color: var(--gold); }
+    .cream { color: var(--cream); }
+
+    /* =============================================
+       NOISE OVERLAY (atmospheric texture)
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    section, header, footer { position: relative; z-index: 1; }
+
+    /* =============================================
+       DECORATIVE GOLD LINE DIVIDER
+    ============================================= */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 56px auto;
+      max-width: 320px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+    .divider i { color: var(--gold); font-size: 1rem; }
+
+    /* =============================================
+       TOP NAV BAR
+    ============================================= */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid rgba(212,175,55,0.12);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(26,26,46,0.92);
+    }
+
+    .nav-logo {
+      font-family: 'Georgia', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .nav-logo i { font-size: 1.2rem; }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--gold);
+      color: #1a1a2e;
+      font-family: 'Georgia', serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      padding: 9px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 20px rgba(212,175,55,0.3);
+    }
+    .nav-cta:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(212,175,55,0.45);
+    }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    .hero {
+      padding: 100px 24px 80px;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,175,55,0.08) 0%, transparent 70%);
+    }
+
+    /* Animated badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(212,175,55,0.1);
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 36px;
+      animation: fadeDown 0.7s ease both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h1 {
+      font-family: 'Georgia', serif;
+      font-size: clamp(2rem, 5.5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--cream);
+      max-width: 780px;
+      margin: 0 auto 24px;
+      animation: fadeDown 0.8s 0.15s ease both;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.75;
+      animation: fadeDown 0.8s 0.28s ease both;
+    }
+
+    /* CTA BUTTON (primary / large) */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--gold);
+      color: #1a1a2e;
+      font-family: 'Georgia', serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      padding: 18px 44px;
+      border-radius: 50px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 6px 32px rgba(212,175,55,0.35);
+      animation: fadeUp 0.8s 0.4s ease both;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 48px rgba(212,175,55,0.5);
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.99); }
+
+    .hero-trust {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.55s ease both;
+    }
+    .hero-trust span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-trust i { color: var(--gold); font-size: 0.8rem; }
+
+    /* Hero graphic – a minimal "flow" illustration made in CSS */
+    .hero-graphic {
+      margin: 64px auto 0;
+      max-width: 620px;
+      background: rgba(253,251,247,0.04);
+      border: 1px solid rgba(212,175,55,0.15);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      animation: fadeUp 0.9s 0.65s ease both;
+    }
+
+    .hg-card {
+      background: rgba(212,175,55,0.06);
+      border: 1px solid rgba(212,175,55,0.18);
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+    .hg-card:hover {
+      border-color: rgba(212,175,55,0.5);
+      background: rgba(212,175,55,0.1);
+      transform: translateY(-4px);
+    }
+    .hg-card i {
+      font-size: 1.6rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .hg-card .hg-label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+    .hg-card .hg-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-top: 4px;
+    }
+    .hg-card .hg-val.positive { color: #5ecb8d; }
+    .hg-card .hg-val.negative { color: var(--danger); }
+
+    /* =============================================
+       SECTION HEADINGS
+    ============================================= */
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Georgia', serif;
+      font-size: clamp(1.55rem, 3.5vw, 2.3rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.25;
+      margin-bottom: 18px;
+    }
+
+    .section-body {
+      font-size: 1.02rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 620px;
+    }
+
+    /* =============================================
+       PROBLEM SECTION
+    ============================================= */
+    .problem {
+      padding: 72px 0;
+      text-align: center;
+    }
+
+    .problem-card {
+      background: rgba(253,251,247,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-lg);
+      padding: 48px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .problem-card .section-body {
+      max-width: 100%;
+      font-size: 1.12rem;
+    }
+
+    .problem-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(224,92,92,0.1);
+      border: 1px solid rgba(224,92,92,0.25);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      color: #f08080;
+    }
+    .pill i { font-size: 0.8rem; }
+
+    /* =============================================
+       SOLUTION / FEATURES SECTION
+    ============================================= */
+    .solution {
+      padding: 72px 0;
+    }
+
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 48px;
+    }
+
+    .feature-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: rgba(212,175,55,0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+      border: 1px solid rgba(212,175,55,0.25);
+      transition: background var(--transition);
+    }
+    .feature-card:hover .feature-icon {
+      background: rgba(212,175,55,0.22);
+    }
+
+    .feature-card h3 {
+      font-family: 'Georgia', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: #5a5040;
+      line-height: 1.65;
+    }
+
+    /* Private card – spans full width */
+    .feature-card.full {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .feature-card.full p { margin: 0; }
+    .feature-card.full .feature-icon { flex-shrink: 0; width: 60px; height: 60px; font-size: 1.6rem; margin: 0; }
+
+    /* =============================================
+       SOCIAL PROOF SECTION
+    ============================================= */
+    .proof {
+      padding: 72px 0;
+      text-align: center;
+    }
+
+    .testimonials {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .testimonial {
+      background: rgba(212,175,55,0.05);
+      border: 1px solid rgba(212,175,55,0.18);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      text-align: left;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .testimonial:hover {
+      border-color: rgba(212,175,55,0.4);
+      background: rgba(212,175,55,0.08);
+      transform: translateY(-4px);
+    }
+
+    .testimonial-quote {
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--gold);
+      opacity: 0.3;
+      font-family: Georgia, serif;
+      position: absolute;
+      top: 18px; left: 26px;
+    }
+
+    .testimonial p {
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.75;
+      font-style: italic;
+      padding-top: 28px;
+      margin-bottom: 22px;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .author-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: #1a1a2e;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .author-info strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+    .author-info span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* =============================================
+       WHAT'S INSIDE SECTION
+    ============================================= */
+    .inside {
+      padding: 72px 0;
+    }
+
+    .inside-list {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 580px;
+    }
+
+    .inside-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: padding-left var(--transition);
+    }
+    .inside-item:last-child { border-bottom: none; }
+    .inside-item:hover { padding-left: 6px; }
+
+    .inside-check {
+      width: 32px; height: 32px;
+      background: rgba(212,175,55,0.12);
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .inside-item:hover .inside-check {
+      background: rgba(212,175,55,0.25);
+    }
+    .inside-check i { color: var(--gold); font-size: 0.75rem; }
+
+    .inside-item span {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    /* =============================================
+       HOW IT WORKS
+    ============================================= */
+    .how {
+      padding: 72px 0;
+      text-align: center;
+    }
+
+    .steps {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      margin-top: 56px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      flex: 1;
+      min-width: 160px;
+      max-width: 220px;
+      padding: 0 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Connector line between steps */
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 32px;
+      right: -8px;
+      width: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(212,175,55,0.4), rgba(212,175,55,0.1));
+    }
+
+    .step-num {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(212,175,55,0.08);
+      border: 2px solid rgba(212,175,55,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0 auto 20px;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .step:hover .step-num {
+      background: rgba(212,175,55,0.18);
+      border-color: var(--gold);
+      transform: scale(1.08);
+    }
+
+    .step h3 {
+      font-family: 'Georgia', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* =============================================
+       GUARANTEE SECTION
+    ============================================= */
+    .guarantee {
+      padding: 72px 0;
+    }
+
+    .guarantee-box {
+      background: rgba(94,203,141,0.05);
+      border: 1px solid rgba(94,203,141,0.2);
+      border-radius: var(--radius-lg);
+      padding: 52px 48px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      max-width: 720px;
+      margin: 0 auto;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .guarantee-box:hover {
+      border-color: rgba(94,203,141,0.38);
+      background: rgba(94,203,141,0.08);
+    }
+
+    .guarantee-icon {
+      flex-shrink: 0;
+      width: 88px; height: 88px;
+      background: rgba(94,203,141,0.1);
+      border-radius: 50%;
+      border: 2px solid rgba(94,203,141,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      color: #5ecb8d;
+    }
+
+    .guarantee-text h3 {
+      font-family: 'Georgia', serif;
+      font-size: 1.35rem;
+      color: #5ecb8d;
+      margin-bottom: 12px;
+    }
+
+    .guarantee-text p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* =============================================
+       FINAL CTA SECTION
+    ============================================= */
+    .final-cta {
+      padding: 100px 24px 80px;
+      text-align: center;
+      background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(212,175,55,0.07) 0%, transparent 70%);
+    }
+
+    .final-cta h2 {
+      font-family: 'Georgia', serif;
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      color: var(--cream);
+      max-width: 640px;
+      margin: 0 auto 18px;
+      line-height: 1.22;
+    }
+
+    .final-cta h2 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .final-cta .section-body {
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .price-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Georgia', serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+    .price-tag i { color: var(--gold); }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--gold-dim);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    footer a:hover { color: var(--gold); }
+    footer .footer-logo {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 680px) {
+      nav { padding: 16px 20px; }
+
+      .hero { padding: 72px 20px 60px; }
+
+      .hero-graphic {
+        grid-template-columns: 1fr 1fr 1fr;
+        padding: 24px 16px;
+        gap: 12px;
+      }
+      .hg-card { padding: 14px 8px; }
+      .hg-card i { font-size: 1.2rem; }
+      .hg-card .hg-val { font-size: 1.1rem; }
+
+      .solution-grid { grid-template-columns: 1fr; }
+      .feature-card.full { flex-direction: column; gap: 16px; }
+
+      .testimonials { grid-template-columns: 1fr; }
+
+      .steps { gap: 32px; }
+      .step:not(:last-child)::after { display: none; }
+
+      .guarantee-box {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 28px;
+      }
+
+      .problem-card { padding: 36px 24px; }
+
+      .nav-cta { font-size: 0.75rem; padding: 8px 14px; }
+    }
+
+    @media (max-width: 420px) {
+      .hero-graphic { grid-template-columns: 1fr; }
+    }
+
+    /* =============================================
+       SCROLL REVEAL (JS-assisted, degrades fine)
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       TOP NAV
+  ============================================= -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <i class="fas fa-compass"></i>
+      Cashflow Atlas
+    </a>
+    <a href="https://selar.com/paycheck-to-paycheck-escape-plan" class="nav-cta" target="_blank" rel="noopener">
+      Get It – $26.81 <i class="fas fa-arrow-right"></i>
+    </a>
+  </nav>
+
+
+  <!-- =============================================
+       1. HERO SECTION
+  ============================================= -->
+  <header class="hero">
+    <div class="container">
+
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Interactive Financial Tool · Instant Download
+      </div>
+
+      <h1>
+        Break the Paycheck-to-Paycheck Cycle –<br>
+        <em>Finally See Your Money Clearly</em>
+      </h1>
+
+      <p class="hero-sub">
+        The interactive tool that finds your money leaks, builds a debt payoff date, and maps a 30-day escape plan – all in under 10 minutes.
+      </p>
+
+      <a href="https://selar.com/paycheck-to-paycheck-escape-plan" class="btn-primary" target="_blank" rel="noopener">
+        👉 Get the Escape Plan – $26.81
+      </a>
+
+      <div class="hero-trust">
+        <span><i class="fas fa-lock"></i> 100% Private</span>
+        <span><i class="fas fa-infinity"></i> Lifetime Access</span>
+        <span><i class="fas fa-shield-alt"></i> 30-Day Guarantee</span>
+        <span><i class="fas fa-bolt"></i> Opens in Any Browser</span>
+      </div>
+
+      <!-- Decorative mini dashboard graphic -->
+      <div class="hero-graphic">
+        <div class="hg-card">
+          <i class="fas fa-search-dollar"></i>
+          <div class="hg-label">Leaks Found</div>
+          <div class="hg-val positive">$120</div>
+        </div>
+        <div class="hg-card">
+          <i class="fas fa-calendar-check"></i>
+          <div class="hg-label">Debt-Free Date</div>
+          <div class="hg-val">Apr '26</div>
+        </div>
+        <div class="hg-card">
+          <i class="fas fa-fire"></i>
+          <div class="hg-label">Day Streak</div>
+          <div class="hg-val positive">14 🔥</div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- =============================================
+       2. THE PROBLEM
+  ============================================= -->
+  <section class="problem reveal">
+    <div class="container">
+      <div class="problem-card">
+        <span class="section-label">Sound Familiar?</span>
+        <h2 class="section-title">You make money.<br>But by the next payday — you're stretched thin.</h2>
+        <p class="section-body">
+          You're not careless. You're not bad with money. You just don't have a clear picture.
+          You don't know exactly where the leaks are, and debt feels like a treadmill that never ends.
+          That's not a character flaw — it's a visibility problem.
+        </p>
+        <div class="problem-pills">
+          <div class="pill"><i class="fas fa-times-circle"></i> Mystery spending</div>
+          <div class="pill"><i class="fas fa-times-circle"></i> Forgotten subscriptions</div>
+          <div class="pill"><i class="fas fa-times-circle"></i> No payoff date in sight</div>
+          <div class="pill"><i class="fas fa-times-circle"></i> Starting over every month</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- DIVIDER -->
+  <div class="divider"><i class="fas fa-diamond"></i></div>
+
+
+  <!-- =============================================
+       3. THE SOLUTION – FEATURES
+  ============================================= -->
+  <section class="solution reveal">
+    <div class="container">
+      <span class="section-label">What You Get</span>
+      <h2 class="section-title">Five tools. One file.<br>A clear path out.</h2>
+
+      <div class="solution-grid">
+
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Money Leak Finder</h3>
+          <p>Instantly surface how much cash is hiding in forgotten subscriptions and daily habits. Most users find $50–$200 in the first session.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Live Budget Builder</h3>
+          <p>Enter your paycheck and watch the tool instantly allocate funds across Essentials, Savings, and Debt — no spreadsheet skills needed.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div class="feature-icon">🗓️</div>
+          <h3>30-Day Escape Roadmap</h3>
+          <p>A clickable, day-by-day action plan with a visual progress bar. One small move per day. Big results by day 30.</p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>Debt Payoff Calculator</h3>
+          <p>Enter your debts and get a specific calendar date — month and year — when you will be completely debt-free.</p>
+        </div>
+
+        <!-- Feature 5 – full width -->
+        <div class="feature-card">
+          <div class="feature-icon">✅</div>
+          <h3>"Never Broke Again" Habit Tracker</h3>
+          <p>30 interactive checkboxes with automatic streak tracking. Build money habits that actually stick — one day at a time.</p>
+        </div>
+
+        <!-- Feature 6 – private, full width -->
+        <div class="feature-card full">
+          <div class="feature-icon">🔒</div>
+          <div>
+            <h3>100% Private — No Accounts, No Cloud</h3>
+            <p>Everything lives on your device. No login. No subscription. No data ever leaves your computer. Works completely offline, for life.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- DIVIDER -->
+  <div class="divider"><i class="fas fa-diamond"></i></div>
+
+
+  <!-- =============================================
+       4. SOCIAL PROOF
+  ============================================= -->
+  <section class="proof reveal">
+    <div class="container">
+      <span class="section-label">⭐ Real Story Behind This</span>
+      <h2 class="section-title">What people are saying</h2>
+
+      <div class="testimonials">
+
+        <div class="testimonial">
+          <div class="testimonial-quote">"</div>
+          <p>
+             I shared this with a friend who was struggling.
+             After two weeks, he told me: “I finally understand where my money goes.”
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">J</div>
+            <div class="author-info">
+              <strong>Jimmy</strong>
+              <span>Early User Feedback</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial">
+          <div class="testimonial-quote">"</div>
+          <p>
+            I built this because I couldn’t clearly see where my money was going.
+            In the first month, I found $120 leaking through subscriptions.
+          <div class="testimonial-author">
+            <div class="author-avatar">J</div>
+            <div class="author-info">
+              <strong>Jimmy</strong>
+              <span>Before launching Cashflow Atlas</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider"><i class="fas fa-diamond"></i></div>
+
+
+  <!-- =============================================
+       5. WHAT'S INSIDE
+  ============================================= -->
+  <section class="inside reveal">
+    <div class="container">
+      <span class="section-label">Everything Included</span>
+      <h2 class="section-title">What's inside the file</h2>
+      <p class="section-body">
+        One HTML file. Download it once. Use it forever. Here's exactly what you'll have access to the moment you open it.
+      </p>
+
+      <div class="inside-list">
+        <div class="inside-item">
+          <div class="inside-check"><i class="fas fa-check"></i></div>
+          <span>Interactive Money Leak Finder</span>
+        </div>
+        <div class="inside-item">
+          <div class="inside-check"><i class="fas fa-check"></i></div>
+          <span>Live Budget Builder</span>
+        </div>
+        <div class="inside-item">
+          <div class="inside-check"><i class="fas fa-check"></i></div>
+          <span>30-Day Escape Roadmap</span>
+        </div>
+        <div class="inside-item">
+          <div class="inside-check"><i class="fas fa-check"></i></div>
+          <span>Debt Payoff Calculator</span>
+        </div>
+        <div class="inside-item">
+          <div class="inside-check"><i class="fas fa-check"></i></div>
+          <span>"Never Broke Again" Habit Tracker</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- DIVIDER -->
+  <div class="divider"><i class="fas fa-diamond"></i></div>
+
+
+  <!-- =============================================
+       6. HOW IT WORKS
+  ============================================= -->
+  <section class="how reveal">
+    <div class="container">
+      <span class="section-label">Simple as 1-2-3</span>
+      <h2 class="section-title">How it works</h2>
+      <p class="section-body" style="margin: 0 auto 0 auto; text-align:center;">
+        No setup. No accounts. No learning curve. Just download and go.
+      </p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Download</h3>
+          <p>Purchase and instantly download the single HTML file to your device.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Open in Chrome</h3>
+          <p>Double-click the file. It opens directly in any browser — no install needed.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Enter Your Numbers</h3>
+          <p>Type in your income and debts. The tools populate your escape plan instantly.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Follow the Plan</h3>
+          <p>Check off daily habits, track progress, and watch your financial picture clear up.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- DIVIDER -->
+  <div class="divider"><i class="fas fa-diamond"></i></div>
+
+
+  <!-- =============================================
+       7. GUARANTEE
+  ============================================= -->
+  <section class="guarantee reveal">
+    <div class="container">
+      <div class="guarantee-box">
+        <div class="guarantee-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="guarantee-text">
+          <h3>30-Day Money-Back Guarantee</h3>
+          <p>
+            Try the Escape Plan risk-free. If you don't feel more in control of your money within 30 days,
+            email for a full refund — no questions asked, no hoops to jump through.
+            Your investment is completely protected.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =============================================
+       8. FINAL CTA
+  ============================================= -->
+  <section class="final-cta">
+    <div class="container">
+
+      <h2>
+        Your escape plan is<br>
+        <em>one click away.</em>
+      </h2>
+
+      <p class="section-body" style="text-align:center; margin: 0 auto 48px;">
+        Stop guessing where your money goes. Start with clarity, a real date to be debt-free,
+        and a day-by-day roadmap — all in under 10 minutes.
+      </p>
+
+      <a href="https://selar.com/paycheck-to-paycheck-escape-plan" class="btn-primary" target="_blank" rel="noopener">
+        👉 Start Your Escape Plan – Instant Download
+      </a>
+
+      <div class="price-tag">
+        <i class="fas fa-tag"></i> One-time $26.81 &nbsp;·&nbsp;
+        <i class="fas fa-infinity"></i> Lifetime access &nbsp;·&nbsp;
+        <i class="fas fa-shield-alt"></i> 30-day guarantee
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer>
+    <span class="footer-logo"><i class="fas fa-compass"></i> &nbsp;Cashflow Atlas</span>
+    &copy; 2025 Cashflow Atlas. All rights reserved. &nbsp;|&nbsp;
+    <a href="https://selar.com/paycheck-to-paycheck-escape-plan" target="_blank" rel="noopener">Buy the Escape Plan</a>
+    <br><br>
+    <small style="font-size:0.72rem; opacity:0.6;">
+      This is a digital product. Results vary. Refunds available within 30 days of purchase.
+    </small>
+  </footer>
+
+
+  <!-- =============================================
+       SCROLL REVEAL SCRIPT
+  ============================================= -->
+  <script>
+    // Lightweight IntersectionObserver scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target); // only animate once
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
